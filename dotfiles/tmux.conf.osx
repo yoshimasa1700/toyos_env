@@ -1,5 +1,16 @@
-# set-option -g default-command "~/bin/reattach-to-user-namespace -l $SHELL"
-bind-key > run "tmux save-buffer - | ~/bin/reattach-to-user-namespace pbcopy"
-bind-key < run "~/bin/reattach-to-user-namespace pbpaste | tmux load-buffer - && tmux paste-buffer"
+bind-key > if-shell -F '#{buffer_size}' {
+    run-shell 'tmux save-buffer - | pbcopy'
+} {
+    display-message 'No tmux buffer to copy'
+}
+
+bind-key < run-shell '
+    # Preserve trailing newlines when capturing clipboard text.
+    text=$(pbpaste && printf .) || exit 1
+    text=${text%.}
+    if [ -n "$text" ]; then
+        printf %s "$text" | tmux load-buffer - \; paste-buffer -p -t "#{pane_id}"
+    fi
+'
 
 source-file -q "$HOME/Programs/powerline/powerline/bindings/tmux/powerline.conf"
