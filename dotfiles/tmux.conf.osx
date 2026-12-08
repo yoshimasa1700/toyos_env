@@ -2,4 +2,4 @@
 bind-key > run "tmux save-buffer - | ~/bin/reattach-to-user-namespace pbcopy"
 bind-key < run "~/bin/reattach-to-user-namespace pbpaste | tmux load-buffer - && tmux paste-buffer"
 
-source "/Users/masahiko/Programs/powerline/powerline/bindings/tmux/powerline.conf"
+source-file -q "$HOME/Programs/powerline/powerline/bindings/tmux/powerline.conf"
